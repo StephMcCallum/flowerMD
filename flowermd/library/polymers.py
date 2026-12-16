@@ -282,7 +282,7 @@ class LJChain(Polymer):
         for large systems.
 
     """
-
+    _identical_chains= True
     def __init__(
         self,
         lengths,
@@ -332,7 +332,7 @@ class LJChain(Polymer):
                     next_bead.translate_to(new_pos)
                     chain.add_bond([next_bead, last_bead])
                 last_bead = next_bead
-            chain.name = f"{self.name}_{length}mer"
+        chain.name = f"{self.name}_{length}mer"
         return chain
 
 

@@ -5,6 +5,7 @@ import warnings
 
 import hoomd
 import numpy as np
+import time
 
 from flowermd.base.simulation import Simulation
 from flowermd.internal.exceptions import StereoIntegrityError
@@ -56,7 +57,7 @@ class PhantomWalk(Simulation):
         n_steps_fire,
         reference_values={},
         dt=0.001,
-        device=hoomd.device.auto_select(),
+        device=None,
         seed=42,
         gsd_write_freq=1e4,
         gsd_file_name="trajectory.gsd",
@@ -65,6 +66,10 @@ class PhantomWalk(Simulation):
         write_at_start=False,
         run_now=True,
     ):
+        if device is None:
+            device=hoomd.device.auto_select()
+        start_time = time.perf_counter()
+        print("flowerMD PhantomWalk start ",start_time)
         self.n_steps_dpd = n_steps_dpd
         self.n_steps_fire = n_steps_fire
         self.write_at_start = write_at_start
@@ -82,18 +87,32 @@ class PhantomWalk(Simulation):
         )
         if not run_now:
             return
+        step_1 = time.perf_counter()
+        print("sim object took ", step_1-start_time)
+        print(step_1)
         self.run_NVE(
             n_steps=self.n_steps_dpd, write_at_start=self.write_at_start
         )
+        step_2 = time.perf_counter()
+        print("NVT steps took ",step_2-step_1)
+        print(step_2)
         self.run_FIRE(n_steps=self.n_steps_fire)
+        step_3 = time.perf_counter()
+        print("FIRE took ", step_3 - step_2)
+        print(step_3)
         self.flush_writers()
+        step_4 = time.perf_counter()
+        print("flushing writers took ", step_4 - step_3)
+        print(step_4)
         self.particle_separation = compute_closest_rdf(
             self, bins=100, r_max=1.05
         )
+        step_5 = time.perf_counter()
         print(
             "The closest particles after DPD + FIRE are: ",
-            self.particle_separation,
+            self.particle_separation, "took ", step_5-step_4
         )
+        print(step_5)
 
     def run_initialization(
         self,
